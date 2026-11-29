@@ -23,6 +23,7 @@ class Personaje {
     this.saltoEstePaso = false;
     this.direccion = 0;           // Entrada horizontal de este paso: -1, 0 o 1
     this.muerto = false;
+    this.enViento = false;        // Lo empuja la corriente de un ventilador
     this.velocidadPrevia = { x: 0, y: 0 };
 
     // Estado de la animación
@@ -95,12 +96,17 @@ class Personaje {
       reproducirSonido("salto_" + this.tipoElemento);
     }
 
-    // Quieto en el suelo: anulamos la gravedad para que no resbale en las rampas
-    // (salvo que el suelo sea una tabla demasiado inclinada: ahí sí resbala)
-    if (this.enSuelo && direccion === 0 && !this.sueloResbaladizo()) {
+    // Viento de un ventilador: lo sube hasta flotar (la gravedad se anula y el viento
+    // decide la velocidad vertical). Si no, quieto en el suelo anulamos la gravedad para
+    // que no resbale en las rampas (salvo en una tabla demasiado inclinada: ahí resbala).
+    let ventilador = ventiladorEn(this);
+    this.enViento = !!ventilador;
+    if (ventilador) {
+      velY = ventilador.velocidadVertical(this, velY);
+      this.anularGravedad();
+    } else if (this.enSuelo && direccion === 0 && !this.sueloResbaladizo()) {
       velY = 0;
-      let g = engine.gravity;
-      this.cuerpo.force.y -= this.cuerpo.mass * g.y * g.scale;
+      this.anularGravedad();
     }
 
     Body.setVelocity(this.cuerpo, { x: velX, y: velY });
@@ -110,10 +116,17 @@ class Personaje {
     this.emitirParticulas();
   }
 
+  // Contrarresta la gravedad de Matter en el próximo paso
+  anularGravedad() {
+    let g = engine.gravity;
+    this.cuerpo.force.y -= this.cuerpo.mass * g.y * g.scale;
+  }
+
   // Elige la animación según el movimiento; al cambiar de animación empieza desde el cuadro 0
   actualizarAnimacion(dt) {
     let nuevo;
-    if (!this.enSuelo) nuevo = (this.cuerpo.velocity.y < -0.5) ? 'saltar' : 'caer';
+    if (this.enViento) nuevo = 'saltar';  // Flotando en la corriente
+    else if (!this.enSuelo) nuevo = (this.cuerpo.velocity.y < -0.5) ? 'saltar' : 'caer';
     else nuevo = (this.direccion !== 0) ? 'correr' : 'quieto'; // Corre aunque empuje una caja
 
     if (nuevo !== this.estadoAnim) {
@@ -156,7 +169,9 @@ class Personaje {
     let f = FISICA_PERSONAJE;
     let estabaEnSuelo = this.enSuelo;
     let suelo = this.buscarSuelo(f.DISTANCIA_AJUSTE);
-    let subiendo = this.saltoEstePaso || this.cuerpo.velocity.y < -1;
+    // En el viento nunca se pega al suelo: el primer paso de subida es lento (< 1 px)
+    // y, si no, lo volvería a bajar a la rejilla en cada paso
+    let subiendo = this.saltoEstePaso || this.cuerpo.velocity.y < -1 || this.enViento;
 
     // Apoyado si el suelo está muy cerca, o si venía caminando y el suelo "se alejó"
     // un poco (bajando una rampa): en ese caso lo pegamos en vez de dejarlo dar saltitos.

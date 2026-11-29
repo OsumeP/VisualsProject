@@ -25,6 +25,8 @@ function dibujarDepuracion() {
     dibujarCuerpo(cuerpo);
   }
 
+  for (let v of listaVentiladores) v.dibujarDepuracion();
+
   // Panel de información
   noStroke();
   fill(0, 0, 0, 180);

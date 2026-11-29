@@ -52,3 +52,54 @@ const fsPiscina = `
     gl_FragColor = vec4(colorFinal, 1.0);
   }
 `;
+
+// --- SHADER DE LAS CORRIENTES DE VIENTO (ventiladores) ---
+// Se dibuja sobre un rectángulo con coordenadas de textura 0..1 (usa el mismo vsPiscina).
+// Columna blanca translúcida con rayas que suben y un resplandor bajo el techo.
+
+let shaderViento;
+
+const fsViento = `
+  precision highp float;
+  varying vec2 vTexCoord;
+
+  uniform float time;     // Segundos de juego (tiempoJuego): en pausa queda quieto
+  uniform vec2 uTamano;   // Ancho y alto de la zona en píxeles
+
+  float azar(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+  }
+
+  // Ruido de valor suavizado
+  float ruido(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(azar(i), azar(i + vec2(1.0, 0.0)), u.x),
+               mix(azar(i + vec2(0.0, 1.0)), azar(i + vec2(1.0, 1.0)), u.x), u.y);
+  }
+
+  void main() {
+    vec2 px = vTexCoord * uTamano;   // Píxeles dentro de la zona (y = 0 en el techo)
+    float x = vTexCoord.x;
+
+    // Más densa en el centro, bordes suaves
+    float perfil = smoothstep(0.02, 0.36, x) * smoothstep(0.98, 0.64, x);
+
+    // Rayas verticales: ruido estirado a lo alto que se desplaza hacia arriba
+    float rayas = 0.6 * ruido(vec2(px.x / 4.0, (px.y + time * 170.0) / 80.0))
+                + 0.4 * ruido(vec2(px.x / 2.5 + 17.0, (px.y + time * 240.0) / 40.0));
+
+    // Más tenue junto a la rejilla, más visible hacia arriba
+    float altura = 1.0 - vTexCoord.y;
+    float columna = perfil * (0.10 + 0.40 * rayas * rayas) * (0.55 + 0.45 * altura);
+
+    // Resplandor bajo el techo, más ancho y que respira despacio
+    float anchoNube = smoothstep(0.0, 0.3, x) * smoothstep(1.0, 0.7, x);
+    float nube = exp(-pow(px.y / 65.0, 2.0)) * anchoNube
+               * (0.42 + 0.14 * ruido(vec2(px.x / 18.0, time * 0.7)));
+
+    float alfa = clamp(columna + nube, 0.0, 0.6);
+    gl_FragColor = vec4(0.94, 0.96, 0.90, alfa);
+  }
+`;

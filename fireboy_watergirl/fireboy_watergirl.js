@@ -31,6 +31,7 @@ function setup() {
 
   // Compilar los shaders cargados en las variables de texto
   shaderLiquido = createShader(vsPiscina, fsPiscina);
+  shaderViento = createShader(vsPiscina, fsViento);
   textureMode(NORMAL); // Coordenadas de textura 0..1 en vertex() (las usa el shader de las piscinas)
 
   engine = Engine.create();
@@ -119,6 +120,7 @@ function pasoDeJuego(dt) {
   for (let pal of listaPalancas) pal.actualizar();
   for (let plat of listaPlataformas) plat.actualizar();
   for (let pen of listaPendulos) pen.actualizar(dt);
+  for (let v of listaVentiladores) v.actualizar(dt);
   for (let puerta of listaPuertas) puerta.actualizar();
   for (let gema of listaGemas) gema.actualizar(dt);
 
@@ -411,6 +413,10 @@ function dibujarJuego() {
   for (let p of paredesYSuelos) dibujarCuerpo(p);
 
   image(imgFondo, 0, 0);
+
+  // Corrientes de viento: detrás de gemas y personajes
+  for (let v of listaVentiladores) v.dibujar();
+  resetShader();
 
   for (let bot of listaBotones) bot.dibujar();
   for (let pal of listaPalancas) pal.dibujar();

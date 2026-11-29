@@ -42,6 +42,21 @@ const FISICA_PERSONAJE = {
   DISTANCIA_AJUSTE: 8     // Al bajar rampas, se pega al suelo si está a esta distancia o menos
 };
 
+// Corrientes de viento de los ventiladores (ventilador.js). Mismas unidades que arriba;
+// como referencia, la gravedad suma ~0.28 px/paso de velocidad en cada paso.
+const FISICA_VIENTO = {
+  VEL_SUBIDA: 5,          // Velocidad máxima de subida
+  VEL_BAJADA: 3,          // ... y de bajada, si queda por encima de la altura de flotación
+  ACEL: 0.45,             // Cuánto cambia la velocidad Y por paso (> gravedad: siempre gana)
+  RIGIDEZ: 0.12,          // Velocidad objetivo por píxel de distancia a la altura de flotación
+  ALTURA_FLOTAR: 58,      // Pies del personaje flotando, medidos desde el techo de la zona
+                          // (más arriba, la cabeza del sprite toca el marco; más abajo, no llega a la plataforma)
+  VAIVEN: 4,              // Amplitud (px) del balanceo al flotar
+  PERIODO_VAIVEN_S: 1.6,
+  TOLERANCIA_REJILLA: 3,  // Píxeles bajo la cara de la rejilla en los que aún cuenta (parado encima)
+  MOTAS_POR_PASO: 0.12    // Probabilidad de que salga una mota de aire en cada paso
+};
+
 // Teclas de cada personaje según su elemento (cada acción admite varias teclas)
 const TECLAS = {
   fuego: { izquierda: [37],     derecha: [39],     salto: [38] },      // Flechas

@@ -13,8 +13,7 @@ let imgFondo;            // Fondo del nivel actual
 // (ver NIVEL_1), su imagen de fondo, y añadirlo aquí. Es una función (y no una
 // constante) para no depender del orden en que se cargan los archivos.
 function listaNiveles() {
-  return [NIVEL_1, NIVEL_2,NIVEL_3];
-  //return [NIVEL_3];
+  return [NIVEL_1, NIVEL_2, NIVEL_3];
 }
 
 // Se llama desde preload()
@@ -34,6 +33,7 @@ let listaPuertas = [];
 let listaGemas = [];
 let listaCajas = [];
 let listaPendulos = [];    // Troncos colgantes que se balancean
+let listaVentiladores = []; // Corrientes de viento hacia arriba
 let listaSolidos = [];     // Cuerpos que sirven de suelo (para detectar dónde se apoyan los personajes)
 
 function construirNivel(datos) {
@@ -53,6 +53,7 @@ function construirNivel(datos) {
   listaGemas = [];
   listaCajas = [];
   listaPendulos = [];
+  listaVentiladores = [];
 
   // --- Escenario estático ---
   for (let p of datos.paredes) agregarBloquePorEsquinas(...p);
@@ -96,6 +97,9 @@ function construirNivel(datos) {
 
   // --- Péndulos (opcionales en los datos) ---
   for (let d of (datos.pendulos || [])) listaPendulos.push(new Pendulo(d));
+
+  // --- Ventiladores (opcionales en los datos) ---
+  for (let d of (datos.ventiladores || [])) listaVentiladores.push(new Ventilador(...d.esquinas));
 
   // --- Puertas de salida ---
   for (let d of datos.puertas) {
