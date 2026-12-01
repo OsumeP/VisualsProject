@@ -16,9 +16,12 @@ let resultado = null;          // Datos de la partida ganada: { tiempoMs, gemas,
 
 let imgInicio, fuente_juego;
 let lienzo;                    // Canvas de p5 (se escala con CSS para llenar la ventana)
-
+let imgMapaNiveles;
+  
 function preload() {
   imgInicio = loadImage("Resources/images/startgame.png");
+  imgMapaNiveles = loadImage("Resources/images/niveles.png");
+
   cargarFondosNiveles();
   fuente_juego = loadFont("Resources/fonts/space.ttf");
   cargarSprites();
@@ -83,7 +86,9 @@ function draw() {
     actualizarParticulas(min(deltaTime, CONFIG.MAX_DELTA_MS));
     dibujarEscenaJuego();
     if (tiempoVictoriaMs >= CONFIG.ENTRADA_VICTORIA_MS) pantalla_victoria();
-  }
+ } else if (estadoPantalla === "mapa") {
+  pantalla_mapa();
+ }
 }
 
 
@@ -265,7 +270,8 @@ function mousePressed() {
   if (estadoPantalla === "inicio") {
     // Botón Play circular (centro en 0, 100)
     if (dist(mX, mY, 0, 100) < 45) {
-      iniciarPartida();
+      //iniciarPartida();
+      estadoPantalla = "mapa";
     }
   } else if (estadoPantalla === "pausa") {
     let boton = botonPausaBajo(mX, mY);
@@ -273,6 +279,15 @@ function mousePressed() {
   } else if (estadoPantalla === "gameover" || pantallaVictoriaVisible()) {
     // Click en cualquier lado: volver al menú principal
     irAlMenu();
+  } else if (estadoPantalla === "mapa") {
+    for (let i = 0; i < arbolNiveles().length; i++) {
+      let nodo = arbolNiveles()[i];
+      if (nivelDesbloqueado(nodo.datos.id) && dist(mouseX, mouseY, nodo.x, nodo.y) < 25) {
+        indiceNivel = i;
+        iniciarPartida();
+        break;
+      }
+    }
   }
 }
 
@@ -303,8 +318,9 @@ function keyPressed() {
     if (key === 'r' || key === 'R') {
       iniciarPartida();
     } else if ((key === 'n' || key === 'N') && pantallaVictoriaVisible() && haySiguienteNivel()) {
-      indiceNivel++;
-      iniciarPartida();
+      estadoPantalla = "mapa";
+      //indiceNivel++;
+      //iniciarPartida();
     }
   } else if (estadoPantalla === "inicio" && listaNiveles().length > 1) {
     if (keyCode === LEFT_ARROW) cambiarNivelSeleccionado(-1);
@@ -548,7 +564,7 @@ function pantalla_victoria() {
 const BOTONES_PAUSA = [
   { texto: "CONTINUAR",      y: -20, accion: () => continuarJuego() },
   { texto: "REINICIAR",      y: 40,  accion: () => iniciarPartida() },
-  { texto: "MENU PRINCIPAL", y: 100, accion: () => irAlMenu() }
+  { texto: "MENU PRINCIPAL", y: 100, accion: () => estadoPantalla = "mapa" }
 ];
 const TAMANO_BOTON_PAUSA = { ancho: 320, alto: 46 };
 

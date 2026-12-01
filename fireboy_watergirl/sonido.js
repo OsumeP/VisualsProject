@@ -15,7 +15,7 @@ const SONIDOS = {
   muerte:      { archivo: "muerte.mp3",           volumen: 0.8 },
   gema:        { archivo: "gema.mp3",             volumen: 0.7 },
   plataforma:  { archivo: "plataforma.mp3",       volumen: 0.5 },
-  musica:      { archivo: "musica_nivel.mp3",     volumen: 0.35 },
+  musica:      { archivo: "musica_nivel.mp3",     volumen: 0.15 },
   victoria:    { archivo: "musica_victoria.mp3",  volumen: 0.5 },
   gameover:    { archivo: "musica_gameover.mp3",  volumen: 0.5 }
 };
