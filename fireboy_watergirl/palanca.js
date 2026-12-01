@@ -4,9 +4,12 @@
 
 class Palanca {
   // orientacionInicial: 'izquierda' | 'derecha'. Está activa cuando apunta a la izquierda.
-  constructor(x, y, orientacionInicial) {
+  // base (opcional): [xIni, yIni, xFin, yFin] de la base que ya trae el fondo; si no hay,
+  // la base se dibuja por código. La manija gira sobre el centro de la base.
+  constructor(x, y, orientacionInicial, base) {
     this.x = x;
     this.y = y;
+    this.base = base || null;
     this.estado = orientacionInicial;
 
     this.anguloActual = (this.estado === 'derecha') ? QUARTER_PI : -QUARTER_PI;
@@ -42,14 +45,46 @@ class Palanca {
     this.anguloActual = lerp(this.anguloActual, this.objetivoAngulo, 0.15);
   }
 
+  // Manija de metal con pomo amarillo (como en el original). Solo rellenos: sin stroke.
   dibujar() {
+    let L = Palanca.LARGO_MANIJA;
     push();
-    translate(this.x, this.y);
-    fill(250, 130, 0);
+    noStroke();
     rectMode(CENTER);
-    rect(0, 5, 40, 10);
+    translate(this.x, this.y + Palanca.BAJO_PIVOTE);
     rotate(this.anguloActual);
-    rect(0, -15, 6, 30);
+
+    fill(30, 22, 5);                     // Contorno de la vara
+    rect(0, -L / 2, 7, L + 2, 2);
+    fill(150, 150, 145);                 // Vara
+    rect(0, -L / 2, 4, L, 1);
+    fill(205, 205, 200);                 // Brillo de la vara
+    rect(-0.8, -L / 2, 1.2, L - 2);
+
+    fill(30, 22, 5);                     // Pomo
+    ellipse(0, -L, 14, 14);
+    fill(240, 190, 30);
+    ellipse(0, -L, 11, 11);
+    fill(255, 235, 140);
+    ellipse(-1.5, -L - 1.5, 4, 4);
     pop();
+
+    // La base va delante de la manija: así parece que sale de ella
+    if (this.base) {
+      let [x1, y1, x2, y2] = this.base;
+      image(imgFondo, x1, y1, x2 - x1, y2 - y1, x1, y1, x2 - x1, y2 - y1);
+    } else {
+      push();
+      noStroke();
+      rectMode(CENTER);
+      fill(30, 22, 5);
+      rect(this.x, this.y + 5, 42, 12, 3);
+      fill(240, 190, 30);
+      rect(this.x, this.y + 5, 38, 8, 2);
+      pop();
+    }
   }
 }
+
+Palanca.LARGO_MANIJA = 24;   // Del pivote al centro del pomo
+Palanca.BAJO_PIVOTE = 4;     // El pivote está unos píxeles bajo el borde de la base

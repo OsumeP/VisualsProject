@@ -9,7 +9,7 @@
 
 const NIVEL_3 = {
   id: 'nivel3',                              // Clave de los récords: no cambiarla
-  nombre: 'Forest Temple',
+  nombre: 'Corrientes de viento',              // Se muestra en el mapa (sin tildes: la fuente no las tiene)
   fondo: 'Resources/images/backgame_level3.png',   // Arte del nivel (las coordenadas de abajo son sus píxeles)
 
   // Con este tiempo o menos (y todas las gemas) se obtiene la calificación A

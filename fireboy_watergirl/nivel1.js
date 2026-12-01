@@ -7,7 +7,7 @@
 
 const NIVEL_1 = {
   id: 'nivel1',                              // Clave de los récords: no cambiarla
-  nombre: 'Forest Temple',
+  nombre: 'Primeros pasos',              // Se muestra en el mapa (sin tildes: la fuente no las tiene)
   fondo: 'Resources/images/backgame.png',    // Arte del nivel (las coordenadas de abajo son sus píxeles)
 
   // Con este tiempo o menos (y todas las gemas) se obtiene la calificación A
@@ -101,9 +101,10 @@ const NIVEL_1 = {
     { id: 'derecha',   esquinas: [882, 315, 980, 332], velocidad: 2.0, recorrido: 80 }
   ],
 
-  // Palancas: activan su plataforma cuando están hacia la 'izquierda'
+  // Palancas: activan su plataforma cuando están hacia la 'izquierda'.
+  // base: rectángulo de su base amarilla en el fondo (la manija sale de ella).
   palancas: [
-    { x: 275, y: 520, estado: 'derecha', plataforma: 'izquierda' }
+    { x: 273, y: 520, estado: 'derecha', plataforma: 'izquierda', base: [253, 519, 294, 530] }
   ],
 
   // Cajas de piedra empujables, por esquinas [xIni, yIni, xFin, yFin] (deben ser cuadradas).

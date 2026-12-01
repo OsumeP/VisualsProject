@@ -9,55 +9,12 @@ let indiceNivel = 0;     // Posición de nivelActual en listaNiveles()
 let imagenesFondo = {};  // Fondo de cada nivel, por id (se cargan en preload)
 let imgFondo;            // Fondo del nivel actual
 
-// Todos los niveles en orden. Para agregar uno: crear nivelN.js con sus datos
-// (ver NIVEL_1), su imagen de fondo, y añadirlo aquí. Es una función (y no una
-// constante) para no depender del orden en que se cargan los archivos.
-
-let _cacheArbol = null;
-
-function arbolNiveles() {
-  if (!_cacheArbol) {
-    _cacheArbol = [
-      {
-        datos: NIVEL_1,
-        x: 522, y: 699, // Centro aproximado para texto y clic
-        vertices: [[504, 692], [527, 680],  [546, 692], [546, 718], [527, 730], [504, 718]],
-        desbloquea: ['nivel2']
-      },
-      {
-        datos: NIVEL_2,
-        x: 565, y: 617,
-        // Ordenados en sentido horario para que no se crucen las líneas        
-        vertices: [[550, 615], [573,603], [592, 615], [592, 641], [573,653], [550, 641]],
-        desbloquea: ['nivel3']
-      },
-      {
-        datos: NIVEL_3,
-        x: 522, y: 545,
-        vertices: [[499, 554], [514, 525],[533, 525], [549, 556], [539, 570], [505, 570]],
-        desbloquea: []
-      }
-    ];
-  }
-  return _cacheArbol;
-}
-
-// Mantén esta función para que cargarFondosNiveles() y el resto del código sigan funcionando
+// Todos los niveles, en el orden de los nodos del mapa (arbolNiveles() en mapa.js).
+// Para agregar uno: crear nivelN.js con sus datos (ver NIVEL_1), su imagen de
+// fondo, y añadir su nodo al árbol.
 function listaNiveles() {
   return arbolNiveles().map(nodo => nodo.datos);
 }
-
-function obtenerNodoNivel(id) {
-  return arbolNiveles().find(n => n.datos.id === id);
-}
-
-function nivelDesbloqueado(id) {
-  if (id === 'nivel1') return true;
-  return arbolNiveles().some(padre => 
-    padre.desbloquea.includes(id) && recordDeNivel(padre.datos.id) !== null
-  );
-}
-
 
 // Se llama desde preload()
 function cargarFondosNiveles() {
@@ -127,7 +84,7 @@ function construirNivel(datos) {
   }
 
   for (let d of datos.palancas) {
-    let pal = new Palanca(d.x, d.y, d.estado);
+    let pal = new Palanca(d.x, d.y, d.estado, d.base);
     buscarPorId(plataformasPorId, d.plataforma, 'plataforma').agregarActivador(pal);
     listaPalancas.push(pal);
   }

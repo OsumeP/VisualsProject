@@ -9,7 +9,7 @@
 
 const NIVEL_2 = {
   id: 'nivel2',                              // Clave de los récords: no cambiarla
-  nombre: 'Forest Temple',
+  nombre: 'Troncos colgantes',              // Se muestra en el mapa (sin tildes: la fuente no las tiene)
   fondo: 'Resources/images/backgame_level2.png',    // Arte del nivel (las coordenadas de abajo son sus píxeles)
 
   // Con este tiempo o menos (y todas las gemas) se obtiene la calificación A
